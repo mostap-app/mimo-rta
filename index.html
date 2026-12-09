@@ -39,6 +39,9 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var
 .store-install button{min-width:28px;min-height:44px;font-size:22px;color:var(--muted)}
 .store-cta{display:block;text-decoration:none;text-align:center}
 .store-cta:focus-visible,.store-install a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.ny-menu{display:flex;align-items:center;gap:12px;width:100%;margin-top:14px;padding:13px 14px;background:var(--save-soft);border:1px solid #C2D8C6;border-radius:18px;text-align:left}
+.ny-menu>span{font-size:30px;flex:none}.ny-menu div{flex:1;min-width:0}.ny-menu b{display:block;font-size:16px;line-height:1.3}.ny-menu small{display:block;color:var(--muted);font-size:12px;margin-top:3px}.ny-menu>i{font-style:normal;font-size:24px}.ny-portion{font-size:12px;color:var(--muted)}
+.dish.ny .pic{position:relative;overflow:hidden}.dish.ny .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .logo{display:flex;align-items:center;gap:8px;font-family:var(--display);font-weight:800;font-size:19px;letter-spacing:-.04em}
 .logo svg{width:34px;height:34px;flex:none}
 .streak{display:flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:600;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -280,7 +283,15 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <script>
 const LOGO=`<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="84" r="36" fill="none" stroke="var(--ring)" stroke-width="20"/><path d="M12 88 H30 C48 88 46 172 100 172 C154 172 152 88 170 88 H176" fill="none" stroke="var(--route)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M164 70 L184 88 L164 106" fill="none" stroke="var(--route)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const LOGO_DARK=`<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="84" r="36" fill="none" stroke="#ffffff" stroke-width="20"/><path d="M12 88 H30 C48 88 46 172 100 172 C154 172 152 88 170 88 H176" fill="none" stroke="#ffd65a" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M164 70 L184 88 L164 106" fill="none" stroke="#ffd65a" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const NEW_YEAR_CAT="Новогоднее";
+const NEW_YEAR_FROM="2026-12-09", NEW_YEAR_UNTIL="2027-01-10";
 const DISHES=[
+ {"id":101,"c":"Новогоднее","n":"Оливье","e":"🥗","p":390,"k":500,"portion":"250 г","season":"newyear"},
+ {"id":102,"c":"Новогоднее","n":"Сельдь под шубой","e":"🥗","p":390,"k":470,"portion":"250 г","season":"newyear"},
+ {"id":103,"c":"Новогоднее","n":"Утка с яблоками","e":"🍗","p":890,"k":780,"portion":"300 г","season":"newyear"},
+ {"id":104,"c":"Новогоднее","n":"Бутерброды с красной икрой","e":"🥪","p":690,"k":450,"portion":"3 шт.","season":"newyear"},
+ {"id":105,"c":"Новогоднее","n":"Торт «Наполеон»","e":"🍰","p":390,"k":720,"portion":"180 г","season":"newyear"},
+ {"id":106,"c":"Новогоднее","n":"Имбирные пряники","e":"🍪","p":290,"k":450,"portion":"3 шт. · 120 г","season":"newyear"},
  {id:1,c:"Бургеры",n:"Двойной чизбургер с беконом",e:"🍔",p:590,k:980},
  {id:2,c:"Бургеры",n:"Картофель фри большой",e:"🍟",p:220,k:510},
  {id:13,c:"Стритфуд",n:"Шаурма с курицей",e:"🌯",p:390,k:650},
@@ -323,7 +334,8 @@ let photoEmbeddings;
 const ICON_BC=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10.5 8v8M14 8v8M17 8v8"/></svg>`;
 const ICON_MIC=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>`;
 const MEALS=["Завтрак","Обед","Ужин","Перекус"];
-const CATS=["Всё","Бургеры","Стритфуд","Пицца","Азия","Десерты","Напитки"];
+Object.assign(PH,{"101":"seasonal/olivier.jpg","102":"seasonal/herring.jpg","103":"seasonal/duck.jpg","104":"seasonal/caviar.jpg","105":"seasonal/napoleon.jpg","106":"seasonal/gingerbread.jpg"});
+const CATS=["Всё","Новогоднее","Бургеры","Стритфуд","Пицца","Азия","Десерты","Напитки"];
 const COURIERS=[["Артём","на велосипеде"],["Лейла","на самокате"],["Игорь","пешком"],["Вика","на электровелосипеде"]];
 const STEPS=["Ресторан принял заказ","Повар готовит","Курьер забрал заказ","Курьер в пути","Заказ проехал мимо"];
 const EXCUSES=["Курьер понюхал пиццу и решил, что вам это не нужно.","Курьер свернул в парк и пошёл гулять вместо вас.","Курьер съел всё сам. Ради вашего здоровья.","Заказ растворился в воздухе. Вместе с калориями.","Курьер проехал мимо рта. Как и было задумано."];
@@ -337,6 +349,12 @@ const dish=id=>DISHES.find(x=>x.id==id);
 const $=s=>document.querySelector(s);
 const fmt=n=>Math.round(n).toLocaleString("ru-RU");
 const dk=d=>{d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+function newYearMenuActive(day=dk()){return day>=NEW_YEAR_FROM&&day<=NEW_YEAR_UNTIL}
+let lastNewYearVisible=newYearMenuActive();
+function refreshSeasonMenu(){
+  const active=newYearMenuActive();
+  if(active!==lastNewYearVisible){lastNewYearVisible=active;if(tab==="menu")renderMenu()}
+}
 function dayTitle(k){const t=dk(),y=new Date();y.setDate(y.getDate()-1);if(k===t)return"Сегодня";if(k===dk(y))return"Вчера";return new Date(k+"T12:00:00").toLocaleDateString("ru-RU",{weekday:"short",day:"numeric",month:"long"})}
 function plural(n,a,b,c){n=Math.abs(n)%100;const m=n%10;if(n>10&&n<20)return c;if(m>1&&m<5)return b;if(m==1)return a;return c}
 
@@ -552,6 +570,7 @@ function syncDiaryDay(){
   return true;
 }
 function refreshDiaryDay(){
+  refreshSeasonMenu();
   if((tab==="diary"||tab==="me")&&syncDiaryDay()){
     render();
     window.scrollTo(0,0);
@@ -578,7 +597,7 @@ function render(){
 function craveBlock(left,mimo){
   const h=new Date().getHours();
   const order=h<11?[9,8,11,1]:h<17?[1,5,3,6]:[3,1,6,10];
-  const ids=[...order,...DISHES.map(d=>d.id).filter(i=>!order.includes(i))];
+  const ids=[...order,...DISHES.filter(d=>!d.season||newYearMenuActive()).map(d=>d.id).filter(i=>!order.includes(i))];
   const title=left<0?"Норма уже позади. Но хочется?":left<400?"Почти всё съедено. Тянет ещё?":h>=20?"Вечером тянет на вредное?":"Тянет на вредное?";
   const fresh=!S.orders.length;
   return `<section class="sheet crave2 diary-crave ${fresh?"hero":""}">
@@ -1406,20 +1425,27 @@ function menuQuantity(d){
 
 function renderMenu(){
   if(order){tab="track";return renderTrack()}
-  const list=DISHES.filter(d=>cat==="Всё"||d.c===cat);
+  const seasonal=newYearMenuActive();
+  if(cat===NEW_YEAR_CAT&&!seasonal)cat="Всё";
+  const categories=CATS.filter(c=>c!==NEW_YEAR_CAT||seasonal);
+  const list=DISHES.filter(d=>(!d.season||seasonal)&&(cat==="Всё"||d.c===cat));
   $("#view").innerHTML=`
-   <h1>Что пронесём мимо рта?</h1>
+   <h1>${cat===NEW_YEAR_CAT?"Новогоднее меню":"Что пронесём мимо рта?"}</h1>
    <p class="lead menu-intro">Виртуальный заказ · 0 ₽ к оплате</p>
-   <div class="chips" role="toolbar" aria-label="Категории">${CATS.map(c=>`<button class="chip" data-cat="${c}" aria-pressed="${c===cat}">${c}</button>`).join("")}</div>
+   ${seasonal&&cat!==NEW_YEAR_CAT?`<button class="ny-menu" data-cat="${NEW_YEAR_CAT}"><span aria-hidden="true">🎄</span><div><b>Новогоднее меню</b><small>6 праздничных блюд · до 10 января</small></div><i aria-hidden="true">›</i></button>`:""}
+   ${cat===NEW_YEAR_CAT?`<p class="note">Праздничная подборка до 10 января. Всё понарошку: без оплаты и настоящей доставки.</p>`:""}
+   <div class="chips" role="toolbar" aria-label="Категории">${categories.map(c=>`<button class="chip" data-cat="${c}" aria-pressed="${c===cat}">${c}</button>`).join("")}</div>
    <div class="grid">${list.map(d=>`
-     <div class="dish">
+     <div class="dish${d.season?" ny":""}">
        <div class="pic" aria-hidden="true">${pic(d)}</div>
        <div class="meta">
          <div class="name">${d.n}</div>
-         <div class="facts"><span class="kcal">${fmt(d.k)} ккал</span><span class="price">${fmt(d.p)} ₽</span></div>
+         ${d.portion?`<div class="ny-portion">${d.portion}</div>`:""}
+         <div class="facts"><span class="kcal">${d.season?"≈ ":""}${fmt(d.k)} ккал</span><span class="price">${fmt(d.p)} ₽</span></div>
          <div class="dish-actions">${menuQuantity(d)}</div>
        </div>
-     </div>`).join("")}</div>`;
+     </div>`).join("")}</div>
+   ${list.some(d=>d.season)?`<p class="note">Калорийность порций и стоимость по меню — ориентировочные. К оплате всегда 0 ₽.</p>`:""}`;
 }
 
 function renderCart(){
@@ -1785,6 +1811,14 @@ window.addEventListener("online",syncPilotGoals);
 document.addEventListener("visibilitychange",trackPilotVisit);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshDiaryDay()});
 window.mimoNativeResume=refreshDiaryDay;
+window.mimoOpenNewYear=function(){
+  if(order){go("track");toast("Сначала завершите текущую виртуальную доставку");return}
+  cat=newYearMenuActive()?NEW_YEAR_CAT:"Всё";
+  go("menu");
+  if(!newYearMenuActive())toast("Новогоднее меню завершилось. Основное меню доступно.");
+};
+if(location.hash==="#newyear")window.mimoOpenNewYear();
+
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
