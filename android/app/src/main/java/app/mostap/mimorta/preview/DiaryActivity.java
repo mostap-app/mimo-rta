@@ -31,9 +31,12 @@ public class DiaryActivity extends Activity {
     private ValueCallback<Uri[]> uploadCallback;
     private Uri cameraUri;
     private WebViewAssetLoader assets;
+    private boolean pendingNewYear;
+    private boolean appPageReady;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        pendingNewYear = isNewYearIntent(getIntent());
         assets = new WebViewAssetLoader.Builder().addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this)).build();
         if ((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
             WebView.setWebContentsDebuggingEnabled(true);
@@ -49,8 +52,20 @@ public class DiaryActivity extends Activity {
         settings.setAllowContentAccess(true);
         settings.setMediaPlaybackRequiresUserGesture(false);
         browser.setWebViewClient(new WebViewClientCompat() {
+            @Override public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
+                appPageReady = false;
+                super.onPageStarted(view, url, favicon);
+            }
             @Override public WebResourceResponse shouldInterceptRequest(WebView view, android.webkit.WebResourceRequest request) {
                 return assets.shouldInterceptRequest(request.getUrl());
+            }
+            @Override public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                appPageReady = APP_PAGE.equals(url);
+                if (pendingNewYear && APP_PAGE.equals(url)) {
+                    pendingNewYear = false;
+                    view.evaluateJavascript("window.mimoOpenNewYear && window.mimoOpenNewYear()", null);
+                }
             }
         });
         browser.setWebChromeClient(new WebChromeClient() {
@@ -94,8 +109,27 @@ public class DiaryActivity extends Activity {
                 return true;
             }
         });
-        if (state != null) browser.restoreState(state);
+        if (state != null && !pendingNewYear) browser.restoreState(state);
         else browser.loadUrl(APP_PAGE);
+    }
+
+    private boolean isNewYearIntent(Intent intent) {
+        Uri uri = intent == null ? null : intent.getData();
+        return uri != null && Intent.ACTION_VIEW.equals(intent.getAction())
+            && "mimorta".equals(uri.getScheme()) && "newyear".equals(uri.getHost());
+    }
+
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        if (!isNewYearIntent(intent) || browser == null) return;
+        pendingNewYear = true;
+        if (APP_PAGE.equals(browser.getUrl()) && appPageReady) {
+            pendingNewYear = false;
+            browser.evaluateJavascript("window.mimoOpenNewYear && window.mimoOpenNewYear()", null);
+        } else if (!APP_PAGE.equals(browser.getUrl())) {
+            browser.loadUrl(APP_PAGE);
+        }
     }
 
     @Override protected void onResume() {
